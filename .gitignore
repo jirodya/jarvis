@@ -1,0 +1,17 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Local venv
+.jarvis_env/
+
+# Environment and secrets
+.env
+
+# Logs
+*.log
+logs/
+
+# OS junk
+.DS_Store
