@@ -36,17 +36,35 @@ def _pcm16_to_wav_bytes(pcm: np.ndarray, sample_rate: int) -> bytes:
         wf.writeframes(pcm.astype(np.int16).tobytes())
     return buf.getvalue()
 
+# def _load_faster_whisper():
+#     global _asr_model
+#     if _asr_model is not None:
+#         return _asr_model
+#     from faster_whisper import WhisperModel
+#     # choose a size: tiny / base / small / medium / large-v3 (bigger = better but slower)
+#     model_size = os.getenv("ASR_MODEL_SIZE", "small")
+#     compute_type = os.getenv("ASR_COMPUTE_TYPE", "int8")  # "int8" or "float16" on Apple Silicon is good
+#     _log.info(f"[asr] loading faster-whisper model={model_size} compute_type={compute_type}")
+#     _asr_model = WhisperModel(model_size, compute_type=compute_type)
+#     return _asr_model
+
 def _load_faster_whisper():
     global _asr_model
     if _asr_model is not None:
         return _asr_model
     from faster_whisper import WhisperModel
-    # choose a size: tiny / base / small / medium / large-v3 (bigger = better but slower)
+
+    # choose a size: tiny / base / small / medium / large-v3
     model_size = os.getenv("ASR_MODEL_SIZE", "small")
-    compute_type = os.getenv("ASR_COMPUTE_TYPE", "int8")  # "int8" or "float16" on Apple Silicon is good
-    _log.info(f"[asr] loading faster-whisper model={model_size} compute_type={compute_type}")
-    _asr_model = WhisperModel(model_size, compute_type=compute_type)
+
+    # override via env if you want
+    device = os.getenv("ASR_DEVICE", "cpu")           # cpu | cuda | auto
+    compute_type = os.getenv("ASR_COMPUTE_TYPE", "int8")
+
+    _log.info(f"[asr] loading faster-whisper model={model_size} device={device} compute_type={compute_type}")
+    _asr_model = WhisperModel(model_size, device=device, compute_type=compute_type)
     return _asr_model
+
 
 def _mask(s: str) -> str:
     if not s: return "<EMPTY>"

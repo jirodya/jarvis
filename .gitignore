@@ -5,6 +5,7 @@ __pycache__/
 
 # Local venv
 .jarvis_env/
+.venv/
 
 # Environment and secrets
 .env
